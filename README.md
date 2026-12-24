@@ -28,11 +28,28 @@ OpenMV Cam H7 Plus (`OPENMV4P-STM32H743`) เฟิร์มแวร์ 4.5.9 �
 
 ดูที่หน้า [Releases](https://github.com/inexglobal/openvision-ide-releases/releases) ถ้ายังไม่มีไฟล์ แปลว่ายังไม่ได้เปิดให้ดาวน์โหลด
 
-| ระบบ | วิธีเปิด |
-| --- | --- |
-| Windows | แตกไฟล์ zip แล้วเปิด `OpenVision IDE.exe` |
-| macOS | แตกไฟล์ zip แล้วเปิด `OpenVision IDE.app` โปรแกรมยังไม่มีลายเซ็นนักพัฒนา ครั้งแรกต้องอนุญาตใน System Settings > Privacy & Security |
-| Linux | แตกไฟล์ tar.gz แล้วรัน `./openvision-ide` ต้องมี `libsecret-1-0` และผู้ใช้ต้องมีสิทธิ์ใช้พอร์ตอนุกรม (เช่น อยู่ในกลุ่ม `dialout`) |
+| ระบบ | ไฟล์ | วิธีเปิด |
+| --- | --- | --- |
+| Windows (x64) | `OpenVision-IDE-windows-x64.zip` | แตกไฟล์ทั้งหมด แล้วเปิด `OpenVision IDE.exe` |
+| macOS (ชิป Apple) | `OpenVision-IDE-macos-arm64.zip` | แตกไฟล์ แล้วเปิด `OpenVision IDE.app` |
+| Linux (x64) | `OpenVision-IDE-linux-x64.tar.gz` | แตกไฟล์ แล้วรัน `./openvision-ide` ในโฟลเดอร์ที่ได้ |
+
+ไม่ต้องติดตั้ง ไม่ต้องดาวน์โหลดไฟล์ Source code ที่ GitHub ใส่มาให้เอง ในนั้นมีแค่คู่มือ
+
+### First Start
+
+โปรแกรมยังไม่มีลายเซ็นนักพัฒนา ระบบจึงอาจเตือนตอนเปิดครั้งแรก
+
+- **Windows** ถ้าขึ้น "Windows protected your PC" กด **More info** แล้วกด **Run anyway**
+- **macOS** เปิดหนึ่งครั้งให้ขึ้นคำเตือน แล้วไปที่ System Settings > Privacy & Security กด **Open Anyway**
+- **Linux** ต้องมี `libsecret-1-0` และผู้ใช้ต้องมีสิทธิ์ใช้พอร์ตอนุกรม (เช่น อยู่ในกลุ่ม `dialout`)
+
+ถ้า Linux แจ้งข้อผิดพลาดเรื่อง `chrome-sandbox` (พบได้ใน Ubuntu 24.04) ให้รันในโฟลเดอร์ของโปรแกรม
+
+```bash
+sudo chown root:root chrome-sandbox
+sudo chmod 4755 chrome-sandbox
+```
 
 ### Cannot Save to Documents
 
