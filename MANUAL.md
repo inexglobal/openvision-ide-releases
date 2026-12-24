@@ -4,6 +4,8 @@
 ภาพทั้งหมดถ่ายจากบอร์ดจำลอง พอร์ตในภาพจึงชื่อ `SIM1` บอร์ดจริงบน Windows จะเป็นชื่อแบบ `COM5`
 ภาพใช้ธีมมืด เลือกได้ในหน้า [Preferences](#preferences)
 
+โค้ดตัวอย่างและลิงก์อ้างอิงใช้ [เอกสาร OpenMV v4.5.9](https://docs.openmv.io/v4.5.9/) (MicroPython v1.23)
+
 > ทดสอบกับบอร์ดจริงแล้วเฉพาะการเชื่อมต่อและภาพสด (OpenMV Cam H7 Plus เฟิร์มแวร์ 4.5.9 บน Windows)
 > ส่วนอื่นทดสอบกับบอร์ดจำลอง ควรสำรองไฟล์สำคัญบนบอร์ดไว้ก่อน
 
@@ -22,7 +24,8 @@
 11. [Preferences](#preferences)
 12. [Keyboard Shortcuts](#keyboard-shortcuts)
 13. [Troubleshooting](#troubleshooting)
-14. [Report a Bug](#report-a-bug)
+14. [OpenMV v4.5.9 Reference](#openmv-v459-reference)
+15. [Report a Bug](#report-a-bug)
 
 ## Quick Start
 
@@ -65,22 +68,22 @@
 2. กดปุ่มสามเหลี่ยม **รัน** (Run) หรือ `Ctrl+Alt+R` ถ้ายังไม่ได้เชื่อมต่อ โปรแกรมจะเชื่อมต่อให้
 3. กดปุ่มสี่เหลี่ยม **หยุด** (Stop) หรือ `Ctrl+Alt+S`
 
-ลองโปรแกรมสั้นๆ นี้ได้
+ลองโปรแกรม [Hello World](https://github.com/openmv/openmv/blob/v4.5.9/scripts/examples/00-HelloWorld/helloworld.py) ของ OpenMV v4.5.9
 
 ```python
 import sensor
 import time
 
-sensor.reset()
-sensor.set_pixformat(sensor.RGB565)
-sensor.set_framesize(sensor.QVGA)   # 320x240
-sensor.skip_frames(time=1000)
-clock = time.clock()
+sensor.reset()  # เริ่มต้นกล้อง
+sensor.set_pixformat(sensor.RGB565)  # ภาพสี (หรือ GRAYSCALE)
+sensor.set_framesize(sensor.QVGA)  # ขนาด 320x240
+sensor.skip_frames(time=2000)  # รอให้ภาพนิ่ง
+clock = time.clock()  # ใช้วัด FPS
 
 while True:
     clock.tick()
-    img = sensor.snapshot()
-    print("FPS:", clock.fps())
+    img = sensor.snapshot()  # ถ่ายภาพ
+    print(clock.fps())
 ```
 
 - โปรแกรมทำงานจากหน่วยความจำของบอร์ด เมื่อรีเซ็ตหรือปิดเครื่องแล้วจะไม่เหลืออยู่
@@ -95,6 +98,21 @@ while True:
 2. กดปุ่มลูกศรลงที่แถบด้านบน หรือเมนู **Sketch > บันทึกลงบอร์ดเป็น main.py...** (Save to Board as main.py...)
 3. อ่านหน้าต่างยืนยัน ถ้าบอร์ดมี `main.py` อยู่แล้ว เลือกได้ว่า **สำรองแล้วเขียนทับ** (Back up, then overwrite) หรือ **เขียนทับ** (Overwrite)
 4. กด **รีเซ็ตบอร์ด** (Reset board) เพื่อเริ่มโปรแกรมใหม่
+
+ลองกับโปรแกรม [Blinky](https://github.com/openmv/openmv/blob/v4.5.9/scripts/examples/00-HelloWorld/blinky.py) ของ OpenMV v4.5.9 ไฟสีน้ำเงินจะกะพริบเองทุกครั้งที่เปิดบอร์ด
+
+```python
+import time
+from machine import LED
+
+led = LED("LED_BLUE")
+
+while True:
+    led.on()
+    time.sleep_ms(500)
+    led.off()
+    time.sleep_ms(500)
+```
 
 ไลบรารีในโฟลเดอร์เดียวกันที่โปรแกรมเรียกใช้จะถูกคัดลอกไปด้วย รายชื่อไฟล์อยู่ในหน้าต่างยืนยัน
 
@@ -166,26 +184,34 @@ FPS ใต้ภาพคือจำนวนภาพที่ส่งมา�
 
 กรอบของ ID 1 แสดงเฉพาะวัตถุที่ค่อนข้างกลม ถ้าวัตถุเป็นรูปอื่น ให้ใช้ ID 2 ขึ้นไป
 
-นำค่าไปใช้ในโค้ดของคุณโดยตรงก็ได้ เรียงเป็น L min, L max, A min, A max, B min, B max
+นำค่าไปใช้ในโค้ดของคุณโดยตรงก็ได้ ใส่ในตัวแปร `threshold` เรียงเป็น L min, L max, A min, A max, B min, B max
+ตัวอย่างนี้ย่อจาก [Single Color RGB565 Blob Tracking](https://github.com/openmv/openmv/blob/v4.5.9/scripts/examples/02-Image-Processing/02-Color-Tracking/single_color_rgb565_blob_tracking.py) ของ OpenMV v4.5.9
 
 ```python
 import sensor
+import time
 
-RED = (35, 85, 28, 90, 20, 90)
+# L min, L max, A min, A max, B min, B max
+threshold = (30, 100, 15, 127, 15, 127)  # สีแดงทั่วไป
 
 sensor.reset()
 sensor.set_pixformat(sensor.RGB565)
 sensor.set_framesize(sensor.QVGA)
-sensor.skip_frames(time=1000)
-sensor.set_auto_gain(False)
-sensor.set_auto_whitebal(False)
+sensor.skip_frames(time=2000)
+sensor.set_auto_gain(False)  # ต้องปิดเมื่อตรวจจับสี
+sensor.set_auto_whitebal(False)  # ต้องปิดเมื่อตรวจจับสี
+clock = time.clock()
 
 while True:
+    clock.tick()
     img = sensor.snapshot()
-    for blob in img.find_blobs([RED], pixels_threshold=100):
+    for blob in img.find_blobs([threshold], pixels_threshold=200, area_threshold=200, merge=True):
         img.draw_rectangle(blob.rect())
-        print(blob.cx(), blob.cy(), blob.pixels())
+        img.draw_cross(blob.cx(), blob.cy())
+    print(clock.fps())
 ```
+
+ดูตัวเลือกทั้งหมดของ [`find_blobs()`](https://docs.openmv.io/v4.5.9/library/omv.image.html#image.Image.find_blobs)
 
 ## Device Files
 
@@ -215,6 +241,15 @@ while True:
 2. คลิกในแผง แล้วกด `Enter` หรือกดปุ่มเทอร์มินัลที่มุมขวาบนของแผง
 3. พิมพ์หลังเครื่องหมาย `>>>` เช่น `print(6*7)` หรือ `help()`
 4. กดปุ่มเทอร์มินัลอีกครั้งเพื่อออก
+
+ลองเปิดและปิดไฟสีแดงบนบอร์ด พิมพ์ทีละบรรทัด (จาก [Quick reference](https://docs.openmv.io/v4.5.9/openmvcam/quickref.html) v4.5.9)
+
+```python
+from pyb import LED
+led = LED(1)
+led.on()
+led.off()
+```
 
 ระหว่างอยู่ในโหมด REPL จะไม่มีภาพสด ปุ่ม **Device Terminal** ที่แถบขวาใช้แสดงและซ่อนแผงนี้
 
@@ -261,6 +296,22 @@ while True:
 | Linux เปิดพอร์ตไม่ได้ | ผู้ใช้ต้องมีสิทธิ์ใช้พอร์ตอนุกรม เช่น อยู่ในกลุ่ม `dialout` |
 
 ข้อผิดพลาดของโค้ดจะแสดงในแผง Output / REPL พร้อมเลขบรรทัด
+
+## OpenMV v4.5.9 Reference
+
+เมนู **Help > คู่มืออ้างอิง (docs.openmv.io)** (Reference) เปิดเอกสารชุดนี้ ถ้าบอร์ดใช้เฟิร์มแวร์อื่น คำสั่งบางตัวอาจต่างไป
+
+| เรื่อง | เอกสาร |
+| --- | --- |
+| เริ่มต้นและคำสั่งที่ใช้บ่อย | [Quick reference](https://docs.openmv.io/v4.5.9/openmvcam/quickref.html) |
+| ตั้งค่ากล้องและถ่ายภาพ | [`sensor`](https://docs.openmv.io/v4.5.9/library/omv.sensor.html) |
+| ตรวจจับและวาดบนภาพ | [`image`](https://docs.openmv.io/v4.5.9/library/omv.image.html) |
+| ขาสัญญาณ, PWM, ADC, UART, I2C, SPI | [`machine`](https://docs.openmv.io/v4.5.9/library/machine.html) และ [`pyb`](https://docs.openmv.io/v4.5.9/library/pyb.html) |
+| ไลบรารีทั้งหมด | [MicroPython libraries](https://docs.openmv.io/v4.5.9/library/index.html) |
+| การใช้ REPL | [REPL](https://docs.openmv.io/v4.5.9/reference/repl.html) |
+| ตัวอย่างทั้งหมดของ OpenMV | [scripts/examples](https://github.com/openmv/openmv/tree/v4.5.9/scripts/examples) |
+
+โค้ดตัวอย่างที่นำมาจาก OpenMV เป็นลิขสิทธิ์ (c) 2013-2023 OpenMV LLC ภายใต้ [MIT License](https://github.com/openmv/openmv/blob/v4.5.9/LICENSE) คำอธิบายในโค้ดแปลเป็นภาษาไทย
 
 ## Report a Bug
 
